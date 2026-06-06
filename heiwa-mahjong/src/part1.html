@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>평화 리치마작 — 무료 일본 리치 마작 게임</title>
+<meta name="description" content="브라우저에서 바로 즐기는 무료 일본 리치 마작. AI 3인과 동풍전, 한글 룰북·용어 사전·초보자 퀴즈까지. 설치 불필요.">
+<meta name="keywords" content="리치마작,마작,일본마작,리치,동풍전,온라인마작,무료마작,핀후,평화,한국마작">
+<meta name="author" content="평화 리치마작">
+<meta name="theme-color" content="#5a1f2e">
+
+<!-- Open Graph (카톡·페북·트위터 등 공유 미리보기) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="평화 리치마작">
+<meta property="og:description" content="브라우저에서 바로 즐기는 무료 일본 리치 마작. AI 3인과 동풍전, 한글 룰북·용어 사전·초보자 퀴즈 포함.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="평화 리치마작">
+<meta name="twitter:description" content="브라우저에서 바로 즐기는 무료 일본 리치 마작.">
+
+<!-- 아이폰 홈화면 추가 시 풀스크린 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="평화 리치마작">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- 파비콘 (SVG 마작 패) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='6' width='80' height='88' rx='12' fill='%23f3ead4' stroke='%23bca874' stroke-width='3'/%3E%3Ctext x='50' y='68' font-family='serif' font-size='62' font-weight='800' fill='%235a1f2e' text-anchor='middle'%3E平%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#1f5c4a; --felt2:#184b3d; --felt-edge:#0e3128;
+  --lacquer:#0c1512; --gold:#cda349; --gold-soft:#e3c989;
+  --ivory:#f3ead4; --ivory-sh:#d8caa6; --ivory-edge:#bca874;
+  --man:#2a2622; --pin:#1d4e74; --sou:#1f6b3a; --red:#b5302a; --green:#1f7a44;
+  --text:#f2ecdc; --dim:#9fb3a8; --danger:#c0392b;
+  --tile-w:clamp(20px,4.6vmin,34px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Zen Kaku Gothic New',system-ui,sans-serif;
+  background:
+    radial-gradient(120% 90% at 50% -10%, #16302a 0%, #0a1714 60%, #050b09 100%);
+  color:var(--text); overflow:hidden; user-select:none;
+  display:flex; align-items:center; justify-content:center;
+}
+#app{position:relative; width:100%; height:100%; max-width:980px; max-height:760px; margin:auto;}
+
+/* ---- Table ---- */
+.table{
+  position:absolute; inset:clamp(6px,1.6vmin,16px);
+  border-radius:18px;
+  background:
+    radial-gradient(110% 95% at 50% 45%,
+      #1f4a3a 0%,
+      #15392c 35%,
+      #0c2620 65%,
+      #061712 92%,
+      #03100c 100%);
+  box-shadow:
+    0 0 0 1px rgba(205,163,73,.18),
+    0 0 0 4px var(--lacquer),
+    0 0 0 6px #1a2a24,
+    inset 0 0 60px rgba(0,0,0,.55),
+    inset 0 0 0 1px rgba(205,163,73,.06),
+    0 26px 60px rgba(0,0,0,.7);
+  display:grid;
+  grid-template-columns:1fr 2.05fr 1fr;
+  grid-template-rows:1fr 2.05fr 1fr;
+  grid-template-areas:
+    ".    top    ."
+    "left center right"
+    ".    bottom .";
+  gap:0;
+  overflow:hidden;
+}
+.felt-grain{position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 30% 30%,rgba(255,255,255,.025),transparent 50%),
+    repeating-linear-gradient(38deg,rgba(255,255,255,.014) 0 2px,transparent 2px 6px);
+  mix-blend-mode:overlay;}
+
+.seat{display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0;}
+.seat.top{grid-area:top}.seat.bottom{grid-area:bottom}
+.seat.left{grid-area:left}.seat.right{grid-area:right}
+.center{grid-area:center;position:relative;display:flex;align-items:center;justify-content:center;}
+
+/* ---- Center info: 작혼 스타일 (큰 라운드 한자 + 작은 보조 + 도라 가로) ---- */
+.center-box{
+  text-align:center; background:rgba(8,18,15,.7); border:1px solid rgba(205,163,73,.36);
+  border-radius:12px; padding:clamp(8px,1.6vmin,14px) clamp(10px,2vmin,16px);
+  backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 20px rgba(0,0,0,.5),0 3px 14px rgba(0,0,0,.4);
+  min-width:clamp(100px,19vmin,150px);
+}
+.round-display{display:flex;align-items:baseline;justify-content:center;gap:1px;line-height:1}
+.round-kanji{font-family:'Shippori Mincho','Noto Serif KR',serif;font-weight:800;
+  font-size:clamp(22px,4.6vmin,32px);color:var(--gold-soft);
+  text-shadow:0 0 14px rgba(205,163,73,.35),0 2px 4px rgba(0,0,0,.5)}
+.round-num{font-family:'Shippori Mincho',serif;font-weight:800;
+  font-size:clamp(18px,3.6vmin,26px);color:#fff;margin-left:2px}
+.round-suffix{font-size:.5em;color:var(--dim);font-weight:600;margin-left:2px;letter-spacing:.06em}
+.round-sub{font-size:clamp(9px,1.6vmin,11px);color:var(--dim);margin-top:3px;letter-spacing:.05em}
+.dora-section{margin-top:9px;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:5px 8px;background:rgba(0,0,0,.32);border-radius:6px;border:1px solid rgba(255,255,255,.05)}
+.dora-label{font-size:clamp(8px,1.5vmin,10px);color:var(--gold);font-family:'Shippori Mincho',serif;
+  letter-spacing:.08em;font-weight:600}
+.dora-row{display:flex;gap:2px;align-items:center;--tile-w:clamp(14px,2.8vmin,19px)}
+.wallcount{margin-top:8px;font-size:clamp(9px,1.6vmin,11px);font-weight:600;color:var(--dim);letter-spacing:.06em}
+.wallcount b{color:var(--gold-soft);font-size:1.7em;font-family:'Shippori Mincho',serif;
+  font-weight:800;margin-right:3px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.sticks{margin-top:5px;font-size:clamp(9px,1.6vmin,11px);color:#ff8866;letter-spacing:.04em;font-weight:600}
+
+/* ---- Player nameplate: 4 corners — wind badge + vertical name/score (작혼 스타일) ---- */
+.plate-area{position:absolute;inset:0;pointer-events:none;z-index:15}
+.plate{position:absolute;display:flex;align-items:center;gap:8px;pointer-events:auto;
+  background:linear-gradient(180deg,rgba(15,30,25,.94),rgba(8,18,14,.88));
+  border:1px solid rgba(205,163,73,.36);border-radius:11px;padding:5px 12px 5px 5px;
+  z-index:15;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+.plate .pinfo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15}
+.plate .pname{font-weight:600;color:var(--dim);font-size:clamp(9px,1.55vmin,11px);letter-spacing:.05em;display:flex;align-items:center;gap:4px}
+.plate .pscore{font-family:'Shippori Mincho',serif;font-weight:800;
+  font-size:clamp(13px,2.4vmin,17px);color:var(--gold-soft);letter-spacing:.02em;
+  text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.plate .riichi-tag{color:#ff6b5e;font-weight:900;font-size:.85em;
+  padding:0 4px;background:rgba(231,76,60,.22);border-radius:3px;letter-spacing:.04em}
+/* 본인 plate는 더 강조 */
+.plate.p-0{bottom:14px;right:16px;padding:7px 14px 7px 7px;
+  border-color:rgba(205,163,73,.55);box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.plate.p-0 .pscore{font-size:clamp(15px,2.8vmin,20px);color:#fff}
+.plate.p-0 .wind-badge{width:clamp(32px,5.8vmin,42px);height:clamp(32px,5.8vmin,42px);
+  font-size:clamp(16px,3vmin,21px)}
+.plate.p-1{top:14px;right:12px}
+.plate.p-2{top:12px;left:14px}
+.plate.p-3{bottom:14px;left:12px}
+.wind-badge{width:clamp(28px,5vmin,36px);height:clamp(28px,5vmin,36px);border-radius:50%;
+  display:grid;place-items:center;font-family:'Shippori Mincho','Noto Serif KR',serif;font-weight:800;
+  font-size:clamp(14px,2.6vmin,18px);
+  background:radial-gradient(circle at 35% 30%,#2c7d6a,#143f33);
+  border:2px solid rgba(205,163,73,.4);color:var(--gold-soft);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.4),0 2px 4px rgba(0,0,0,.4)}
+.wind-badge.dealer{background:radial-gradient(circle at 35% 30%,#d24038,#7e1d17);
+  border-color:var(--gold);color:#fff;
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.4),0 0 12px rgba(231,76,60,.45),0 2px 4px rgba(0,0,0,.4)}
+.turn-glow{box-shadow:0 0 0 2px var(--gold),0 0 18px 2px rgba(205,163,73,.75),0 3px 10px rgba(0,0,0,.55)!important}
+.riichi-mark{position:absolute;width:clamp(34px,7vmin,52px);height:6px;border-radius:3px;
+  background:linear-gradient(90deg,#e74c3c,#ff6b5e);box-shadow:0 0 8px rgba(231,76,60,.8);z-index:6}
+.riichi-mark::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.4)}
+
+/* ---- Tiles ---- */
+.tile{
+  position:relative; width:var(--tile-w); height:calc(var(--tile-w)*1.36);
+  border-radius:calc(var(--tile-w)*.14);
+  background:linear-gradient(160deg,#fffdf6 0%,var(--ivory) 55%,var(--ivory-sh) 100%);
+  box-shadow:0 1px 0 var(--ivory-edge),0 2px 3px rgba(0,0,0,.35),inset 0 1px 1px #fff;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-family:'Shippori Mincho','Zen Kaku Gothic New',serif; line-height:1;
+  color:var(--man); flex:0 0 auto; overflow:hidden;
+}
+.tile .num{font-weight:800;font-size:calc(var(--tile-w)*.62)}
+.tile .suit{font-size:calc(var(--tile-w)*.34);font-weight:700;opacity:.9;margin-top:1px}
+.tile .big{font-weight:800;font-size:calc(var(--tile-w)*.74)}
+.tile.s-p{color:var(--pin)} .tile.s-s{color:var(--sou)}
+/* Pin & Sou tiles use SVG fill the tile face. */
+.tile .tile-svg{display:block;width:100%;height:100%;pointer-events:none}
+.tile.s-p, .tile.s-s{padding:0}
+/* Man tile: red 5 (traditional aka-5-man styling for any 5m) */
+.tile.s-m.five .num{color:var(--red)}
+.tile.honor .big{font-size:calc(var(--tile-w)*.82)}
+.tile.wind{color:#234e74}
+.tile.haku{color:#5b6b6b} .tile.hatsu{color:var(--green)} .tile.chun{color:var(--red)}
+.tile.haku .big{border:2px solid #5b6b6b;border-radius:3px;width:62%;height:70%}
+.tile .red5{color:var(--red)}
+.tile.back{background:linear-gradient(160deg,#2e7d63,#1c5746 60%,#123a2e);
+  box-shadow:0 1px 0 #0d2c22,0 2px 3px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.12);
+  border:1px solid #0d2c22}
+.tile.back::after{content:'';position:absolute;inset:14%;border-radius:3px;
+  background:radial-gradient(circle at 40% 35%,rgba(205,163,73,.22),transparent 70%);border:1px solid rgba(205,163,73,.18)}
+.tile.small{--tile-w:clamp(15px,3.1vmin,22px)}
+.tile.mini{--tile-w:clamp(13px,2.6vmin,18px)}
+
+/* hand */
+.hand{display:flex;gap:clamp(2px,.7vmin,5px);align-items:flex-end;flex-wrap:nowrap}
+.hand.human .tile{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.hand.human .tile.playable:hover{transform:translateY(-9px);box-shadow:0 8px 14px rgba(0,0,0,.45),0 0 0 2px var(--gold-soft)}
+.hand.human .tile.dimmed{opacity:.4;filter:grayscale(.5);cursor:not-allowed}
+.draw-gap{width:clamp(8px,2vmin,16px)}
+.tile.drawn{box-shadow:0 1px 0 var(--ivory-edge),0 3px 5px rgba(0,0,0,.4),inset 0 1px 1px #fff,0 0 0 1px rgba(205,163,73,.5)}
+
+/* melds */
+.melds{display:flex;gap:5px;align-items:flex-end}
+.meld{display:flex;gap:1px}
+.meld .tile.rot{transform:rotate(-90deg) translateY(2px);margin:0 calc(var(--tile-w)*.18)}
+
+/* river */
+.river{display:grid;grid-template-columns:repeat(6,auto);gap:2px;justify-content:center;align-content:start}
+.river .tile{opacity:.96}
+.river .tile.called{opacity:.32;filter:grayscale(.6)}
+.river .tile.tsumogiri{filter:brightness(.9)}
+.river .tile.rii{transform:rotate(-90deg);margin:0 calc(var(--tile-w)*.2)}
+
+.seat-inner{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+
+/* Each seat's hand & melds rotate to that player's perspective. Nameplate stays upright.
+   Rivers are positioned separately (see .river-area below) so they live in the center area,
+   not inside the seat columns where they'd be clipped. */
+#seat-1 .handwrap, #seat-1 .melds{ transform:rotate(-90deg); transform-origin:center; }
+#seat-2 .handwrap, #seat-2 .melds{ transform:rotate(180deg); transform-origin:center; }
+#seat-3 .handwrap, #seat-3 .melds{ transform:rotate(90deg);  transform-origin:center; }
+.seat{ overflow:visible }
+
+/* River areas: absolute-positioned around the center box, each rotated to its player's view. */
+.river-area{
+  position:absolute; display:flex; align-items:center; justify-content:center;
+  z-index:4; pointer-events:none;
+}
+.river-area .river{ pointer-events:auto }
+.river-area.bottom{ bottom:30%; left:50%; transform:translateX(-50%) }
+.river-area.top   { top:30%;    left:50%; transform:translateX(-50%) rotate(180deg) }
+.river-area.left  { left:30%;   top:50%;  transform:translateY(-50%) rotate(90deg) }
+.river-area.right { right:30%;  top:50%;  transform:translateY(-50%) rotate(-90deg) }
+
+/* Most-recent discard: subtle gold glow so the eye finds it instantly. */
+.river .tile.latest{
+  box-shadow:0 0 0 2px var(--gold), 0 0 14px rgba(255,200,100,.75);
+  z-index:3; position:relative;
+}
+.river .tile.called.latest{ box-shadow:0 0 0 2px var(--red), 0 0 10px rgba(255,100,80,.55) }
+/* River subtle frame, so each player's strip is visually distinct */
+.river{ padding:3px; border-radius:6px; background:rgba(0,0,0,.10); box-shadow:inset 0 0 0 1px rgba(255,255,255,.04) }
+.handwrap{display:flex;gap:6px;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+
+/* ---- Action bar ---- */
+#actionbar{position:absolute;left:50%;bottom:clamp(4px,1.2vmin,12px);transform:translateX(-50%);
+  display:flex;gap:8px;z-index:30;flex-wrap:wrap;justify-content:center;max-width:94%}
+.btn{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:900;letter-spacing:.04em;
+  font-size:clamp(13px,2.4vmin,17px);padding:clamp(7px,1.5vmin,11px) clamp(14px,2.8vmin,22px);
+  border-radius:11px;border:none;cursor:pointer;color:#1a120a;
+  background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+  box-shadow:0 3px 0 #8a6c28,0 5px 10px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6c28,0 2px 5px rgba(0,0,0,.4)}
+.btn.win{background:linear-gradient(180deg,#ff7a6e,var(--red));color:#fff;box-shadow:0 3px 0 #7d1c17,0 5px 10px rgba(0,0,0,.4)}
+.btn.skip{background:linear-gradient(180deg,#5a6e66,#3a4a44);color:#eee;box-shadow:0 3px 0 #1d2925,0 5px 10px rgba(0,0,0,.4)}
+.btn.small{font-size:clamp(11px,2vmin,14px);padding:6px 12px}
+.hint{position:absolute;left:50%;bottom:calc(clamp(4px,1.2vmin,12px) + 46px);transform:translateX(-50%);
+  font-size:clamp(10px,1.8vmin,13px);color:var(--gold-soft);text-shadow:0 1px 3px #000;z-index:25;white-space:nowrap}
+
+/* ---- Home/menu button (top-right, shown only during game via inline style) ---- */
+.home-btn{position:absolute;top:10px;right:10px;z-index:40;
+  background:linear-gradient(180deg,rgba(15,30,25,.94),rgba(8,18,14,.88));
+  border:1px solid rgba(205,163,73,.4);border-radius:8px;color:var(--gold-soft);
+  font-size:clamp(12px,2.2vmin,15px);font-weight:700;letter-spacing:.04em;
+  padding:8px 14px;cursor:pointer;font-family:inherit;min-height:36px;
+  box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+  display:none;transition:transform .08s,background .15s,border-color .15s}
+.home-btn:hover{background:linear-gradient(180deg,rgba(25,45,38,.95),rgba(12,25,20,.92));
+  border-color:var(--gold-soft)}
+.home-btn:active{transform:translateY(1px)}
+
+/* ---- Confirm dialog (custom, replaces native confirm() ) ---- */
+.confirm-overlay{position:absolute;inset:0;background:rgba(0,0,0,.65);z-index:80;
+  display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.confirm-panel{background:linear-gradient(180deg,#1a2e28,#0d1a17);border:1px solid rgba(205,163,73,.4);
+  border-radius:12px;padding:22px 24px;max-width:340px;width:100%;
+  box-shadow:0 8px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.confirm-panel h3{color:var(--gold-soft);font-family:'Shippori Mincho','Noto Serif KR',serif;
+  margin:0 0 10px;font-size:clamp(15px,2.8vmin,19px);font-weight:700;letter-spacing:.02em}
+.confirm-panel p{color:var(--text);margin:0 0 18px;font-size:clamp(12px,2.1vmin,14px);line-height:1.5}
+.confirm-btns{display:flex;gap:10px;justify-content:flex-end}
+.confirm-btns .btn{padding:9px 18px;font-size:clamp(12px,2.1vmin,14px)}
+
+/* ---- Overlay / result ---- */
+.overlay{position:absolute;inset:0;background:rgba(4,9,7,.72);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:50;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{background:linear-gradient(180deg,#12231e,#0a1713);border:1px solid var(--gold);
+  border-radius:16px;padding:clamp(16px,3vmin,28px);min-width:clamp(240px,52vmin,420px);max-width:88%;
+  box-shadow:0 0 0 4px var(--lacquer),0 20px 50px rgba(0,0,0,.6);text-align:center}
+.panel h2{font-family:'Shippori Mincho',serif;font-size:clamp(20px,4.4vmin,32px);color:var(--gold-soft);margin-bottom:4px}
+.panel .who{color:var(--dim);font-size:clamp(11px,2vmin,14px);margin-bottom:12px;letter-spacing:.06em}
+.yaku-list{display:flex;flex-direction:column;gap:3px;margin:10px auto;max-width:300px}
+.yaku-row{display:flex;justify-content:space-between;font-size:clamp(12px,2.2vmin,15px);
+  padding:3px 10px;background:rgba(255,255,255,.04);border-radius:6px}
+.yaku-row .h{color:var(--gold-soft);font-weight:700}
+.score-big{font-family:'Shippori Mincho',serif;font-weight:800;font-size:clamp(26px,6vmin,46px);
+  color:#fff;margin:8px 0 4px}
+.score-big .limit{display:block;font-size:.42em;color:var(--gold);letter-spacing:.1em}
+.deltas{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0;font-size:clamp(11px,2vmin,14px)}
+.deltas span{font-weight:700}.plus{color:#5fd38a}.minus{color:#ff7a6e}
+.win-tiles{display:flex;gap:3px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+
+/* ================== TITLE SCREEN: 4 themes for 평화 리치마작 ================== */
+#title{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:14px;overflow-y:auto;transition:background 0.4s ease}
+#title .big-char{font-family:'Shippori Mincho','Noto Serif KR','나눔명조',serif;font-weight:700;
+  font-size:clamp(54px,13vmin,110px);line-height:1;letter-spacing:.04em;
+  margin-bottom:8px;transition:color .3s,text-shadow .3s}
+#title .sub{font-family:'Shippori Mincho','Noto Serif KR',serif;font-size:clamp(14px,2.8vmin,22px);
+  letter-spacing:.45em;font-weight:600;margin:6px 0 2px;transition:color .3s}
+#title .tag{font-size:clamp(10px,1.8vmin,12px);margin-bottom:22px;letter-spacing:.16em;
+  font-weight:500;transition:color .3s}
+#title .rules{font-size:clamp(10px,1.7vmin,12px);margin-top:18px;max-width:320px;text-align:center;
+  line-height:1.7;letter-spacing:.04em;transition:color .3s}
+.title-deco-top,.title-deco-bottom{width:clamp(60px,12vmin,90px);height:1px;margin:8px 0;
+  background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.4;transition:opacity .3s}
+.title-deco-top{position:relative}
+.title-deco-top::before,.title-deco-top::after{content:"";position:absolute;top:50%;width:3px;height:3px;
+  background:currentColor;border-radius:50%;transform:translateY(-50%)}
+.title-deco-top::before{left:50%;margin-left:-1.5px;top:-3px}
+.title-deco-bottom::before,.title-deco-bottom::after{content:"";position:absolute;top:50%;width:3px;height:3px;
+  background:currentColor;border-radius:50%;transform:translateY(-50%)}
+
+/* Theme picker chips (top-right) */
+.theme-picker{position:absolute;top:14px;right:14px;display:flex;gap:6px;z-index:5}
+.theme-pick{padding:4px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);font-size:11px;font-weight:600;
+  cursor:pointer;letter-spacing:.06em;font-family:inherit;backdrop-filter:blur(6px);
+  transition:all .2s}
+.theme-pick:hover{transform:translateY(-1px)}
+.theme-pick.active{background:currentColor;color:#fff;border-color:transparent;
+  box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* ===== THEME 1: 매화 (plum blossom) — 와인 + 베이지 + 골드 ===== */
+#title.theme-plum{
+  background:
+    radial-gradient(80% 60% at 80% 0%, rgba(232,180,188,.16), transparent 60%),
+    radial-gradient(70% 60% at 10% 100%, rgba(201,169,97,.14), transparent 55%),
+    linear-gradient(170deg,#3a1620 0%,#5a1f2e 45%,#3a1620 100%);
+}
+#title.theme-plum .big-char{color:#f4d8c4;text-shadow:0 0 36px rgba(232,180,188,.55),0 3px 0 rgba(0,0,0,.25)}
+#title.theme-plum .sub{color:#e8d4b8}
+#title.theme-plum .tag,#title.theme-plum .rules{color:rgba(232,212,184,.62)}
+#title.theme-plum .title-deco-top,#title.theme-plum .title-deco-bottom{color:#c9a961}
+#title.theme-plum .btn{background:linear-gradient(180deg,#e8d4b8,#c9a961);box-shadow:0 3px 0 #5a3a1e,0 5px 12px rgba(0,0,0,.5)}
+
+/* ===== THEME 2: 달밤 (moonlit night) — 딥 네이비 + 라벤더 + 로즈 ===== */
+#title.theme-moon{
+  background:
+    radial-gradient(60% 50% at 75% 20%, rgba(232,180,188,.18), transparent 55%),
+    radial-gradient(70% 60% at 20% 80%, rgba(180,160,220,.14), transparent 60%),
+    linear-gradient(165deg,#0d0e2a 0%,#1e1740 50%,#2a1a3e 100%);
+}
+#title.theme-moon .big-char{color:#f0e8f5;text-shadow:0 0 42px rgba(232,180,188,.6),0 0 18px rgba(180,160,220,.4)}
+#title.theme-moon .sub{color:#e8b4bc;font-weight:500}
+#title.theme-moon .tag,#title.theme-moon .rules{color:rgba(232,180,188,.58)}
+#title.theme-moon .title-deco-top,#title.theme-moon .title-deco-bottom{color:#e8b4bc}
+#title.theme-moon .btn{background:linear-gradient(180deg,#e8b4bc,#c98494);color:#1a0c14;box-shadow:0 3px 0 #5a3540,0 5px 12px rgba(0,0,0,.55)}
+
+/* ===== THEME 3: 정원 (garden) — 베이지 + 세이지 그린, 밝은 톤 ===== */
+#title.theme-garden{
+  background:
+    radial-gradient(70% 55% at 80% 90%, rgba(135,168,120,.22), transparent 60%),
+    radial-gradient(60% 50% at 10% 10%, rgba(212,184,150,.18), transparent 55%),
+    linear-gradient(160deg,#f5f1e8 0%,#e8e0cf 50%,#d6cdb6 100%);
+}
+#title.theme-garden .big-char{color:#5a7050;text-shadow:0 1px 0 rgba(255,255,255,.6),0 0 24px rgba(135,168,120,.32)}
+#title.theme-garden .sub{color:#3d3d33;font-weight:600}
+#title.theme-garden .tag,#title.theme-garden .rules{color:rgba(45,45,40,.55)}
+#title.theme-garden .title-deco-top,#title.theme-garden .title-deco-bottom{color:#87a878}
+#title.theme-garden .btn{background:linear-gradient(180deg,#a8c098,#87a878);color:#fff;box-shadow:0 3px 0 #5a7050,0 5px 12px rgba(90,112,80,.4)}
+
+/* ===== THEME 4: 진주 (pearl) — 크림 + 골드 + 부드러운 그라데이션 ===== */
+#title.theme-pearl{
+  background:
+    radial-gradient(75% 55% at 70% 10%, rgba(244,228,200,.5), transparent 60%),
+    radial-gradient(65% 50% at 20% 100%, rgba(220,200,170,.4), transparent 55%),
+    linear-gradient(165deg,#faf6ed 0%,#f0e8d6 50%,#e0d4ba 100%);
+}
+#title.theme-pearl .big-char{color:#a08850;text-shadow:0 1px 0 rgba(255,255,255,.7),0 0 32px rgba(201,169,97,.4)}
+#title.theme-pearl .sub{color:#5a4a30;font-weight:600}
+#title.theme-pearl .tag,#title.theme-pearl .rules{color:rgba(90,74,48,.62)}
+#title.theme-pearl .title-deco-top,#title.theme-pearl .title-deco-bottom{color:#c9a961}
+#title.theme-pearl .btn{background:linear-gradient(180deg,#e8d4b8,#c9a961);color:#3a2810;box-shadow:0 3px 0 #8a6c28,0 5px 12px rgba(138,108,40,.35)}
+
+@media (max-width:520px){ .center-box{min-width:96px} }
+
+/* ---- Title menu buttons row ---- */
+.title-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:560px}
+
+/* ---- 나니키루 화면 ---- */
+#nanikiru-screen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 30%,#16302a,#070f0c);padding:14px;align-items:center;justify-content:flex-start;overflow-y:auto}
+#nanikiru-screen.active{display:flex}
+.naniki-top{width:100%;max-width:680px;display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.3);border-radius:10px;
+  margin-bottom:14px;font-size:clamp(11px,2vmin,14px);flex-wrap:wrap;gap:10px}
+.naniki-info{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.naniki-info b{color:var(--gold-soft)}
+.naniki-round{font-family:'Shippori Mincho',serif;font-weight:700;color:var(--gold-soft);font-size:1.15em}
+.naniki-score{color:var(--gold-soft);font-weight:600}
+#naniki-dora{display:inline-flex;vertical-align:middle;margin-left:4px}
+.naniki-prompt{color:var(--gold-soft);font-size:clamp(13px,2.4vmin,17px);margin-bottom:14px;font-weight:600;text-align:center}
+.naniki-hand{display:flex;gap:clamp(3px,.8vmin,6px);justify-content:center;flex-wrap:wrap;margin-bottom:18px;max-width:96%}
+.naniki-hand .tile{cursor:pointer;transition:transform .12s,box-shadow .12s;--tile-w:clamp(24px,5vmin,38px)}
+.naniki-hand .tile:hover{transform:translateY(-6px);box-shadow:0 8px 14px rgba(0,0,0,.45),0 0 0 2px var(--gold-soft)}
+.naniki-hand .tile.drawn-mark{margin-left:clamp(6px,1.5vmin,12px);box-shadow:0 1px 0 var(--ivory-edge),0 3px 5px rgba(0,0,0,.4),inset 0 1px 1px #fff,0 0 0 1.5px rgba(205,163,73,.6)}
+.naniki-hand .tile.is-best{outline:3px solid #5fd38a;outline-offset:1px}
+.naniki-hand .tile.is-user-wrong{outline:3px solid #ff7a6e;outline-offset:1px}
+.naniki-result{width:100%;max-width:680px;padding:14px;background:rgba(8,18,15,.6);
+  border:1px solid var(--gold-soft);border-radius:12px;margin-bottom:14px;display:none}
+.naniki-result.show{display:block}
+.naniki-result.correct{border-color:#5fd38a}
+.naniki-result.wrong{border-color:#ff7a6e}
+.naniki-result h3{font-family:'Shippori Mincho',serif;font-size:clamp(15px,2.8vmin,20px);margin-bottom:10px}
+.naniki-row{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap;font-size:clamp(11px,2vmin,14px)}
+.naniki-row .label{min-width:80px;color:var(--dim);font-weight:600}
+.naniki-row .tile{--tile-w:clamp(22px,4.4vmin,32px)}
+.naniki-tiles-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.naniki-tiles-row .ukeire-pack{display:inline-flex;align-items:center;gap:2px}
+.naniki-tiles-row .ukeire-pack b{color:var(--gold-soft);font-size:.85em;font-weight:800;margin-left:1px}
+.naniki-explain{margin-top:10px;color:var(--text);font-size:clamp(11px,1.9vmin,13px);line-height:1.55;opacity:.85}
+.naniki-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#naniki-next{display:none}
+#naniki-next.show{display:inline-block}
+
+/* ---- 초보자 퀴즈 ---- */
+#quiz-screen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 30%,#16302a,#070f0c);padding:14px;align-items:center;overflow-y:auto}
+#quiz-screen.active{display:flex}
+#quiz-menu{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:480px;width:100%;padding-top:14px}
+#quiz-play{display:none;flex-direction:column;align-items:center;width:100%;max-width:680px}
+.quiz-h{font-family:'Shippori Mincho',serif;color:var(--gold-soft);font-size:clamp(22px,4.4vmin,30px);letter-spacing:.08em;margin-bottom:4px}
+.quiz-intro{color:var(--dim);font-size:clamp(11px,2vmin,13px);margin-bottom:16px;text-align:center}
+.btn.quiz-cat{display:flex;flex-direction:column;width:100%;max-width:380px;padding:14px 18px;align-items:center;text-align:center;line-height:1.3}
+.quiz-cat-title{font-size:clamp(15px,2.6vmin,18px);font-weight:900;color:#1a120a}
+.quiz-cat-desc{font-size:clamp(11px,1.9vmin,13px);font-weight:600;color:#3a2810;opacity:.85;margin-top:3px}
+.quiz-top{width:100%;display:flex;justify-content:space-between;padding:10px 14px;
+  background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.3);border-radius:10px;margin-bottom:14px;
+  font-size:clamp(11px,2vmin,14px);color:var(--gold-soft);font-weight:600}
+.quiz-prompt{color:var(--gold-soft);font-size:clamp(14px,2.6vmin,18px);margin-bottom:16px;font-weight:700;text-align:center}
+.quiz-context{display:none;width:100%;max-width:560px;padding:10px 14px;margin-bottom:14px;
+  background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.3);border-radius:10px;
+  font-size:clamp(11px,2vmin,14px);color:var(--text);line-height:1.6}
+.quiz-context.show{display:block}
+.quiz-context b{color:var(--gold-soft)}
+.quiz-context .ctx-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:3px 0}
+.quiz-context .ctx-dora{display:inline-flex;vertical-align:middle;margin:0 4px}
+.quiz-context .tile{--tile-w:clamp(18px,3.6vmin,26px)}
+/* 카테고리 2: 슌쯔/커쯔 가이드 박스 */
+.meld-guide{display:flex;flex-direction:column;gap:6px}
+.meld-guide .mg-intro{font-size:clamp(11px,1.9vmin,13px);color:var(--dim);margin-bottom:2px}
+.meld-guide .mg-line{display:flex;align-items:center;gap:8px;--tile-w:clamp(20px,3.8vmin,28px)}
+.meld-guide .mg-label{min-width:clamp(100px,18vmin,150px);font-size:clamp(11px,1.9vmin,13px);
+  color:var(--text);line-height:1.4}
+.meld-guide .mg-label b{color:var(--gold-soft);font-family:'Shippori Mincho',serif;
+  font-size:1.18em;font-weight:800;margin-right:5px;letter-spacing:.04em}
+.quiz-tiles{display:flex;gap:clamp(4px,1vmin,8px);justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.quiz-tiles .tile{--tile-w:clamp(30px,6vmin,46px)}
+.quiz-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;width:100%;max-width:520px;margin-bottom:14px}
+.btn.quiz-opt{display:flex;flex-direction:column;padding:10px 12px;align-items:center;text-align:center;line-height:1.25;transition:all .2s}
+.btn.quiz-opt .opt-label{font-size:clamp(13px,2.2vmin,16px);font-weight:900;color:#1a120a}
+.btn.quiz-opt .opt-hint{font-size:clamp(10px,1.7vmin,12px);font-weight:600;color:#3a2810;opacity:.8;margin-top:2px}
+.btn.quiz-opt.is-correct{background:linear-gradient(180deg,#7adb9d,#3eba6f);box-shadow:0 3px 0 #1c6a3a,0 5px 10px rgba(0,0,0,.4)}
+.btn.quiz-opt.is-wrong{background:linear-gradient(180deg,#ff8a7e,#e74c3c);box-shadow:0 3px 0 #7d1c17,0 5px 10px rgba(0,0,0,.4)}
+.btn.quiz-opt.is-correct .opt-label,.btn.quiz-opt.is-correct .opt-hint,
+.btn.quiz-opt.is-wrong .opt-label,.btn.quiz-opt.is-wrong .opt-hint{color:#fff}
+.quiz-result{width:100%;max-width:520px;padding:14px;background:rgba(8,18,15,.6);
+  border:1px solid var(--gold-soft);border-radius:12px;margin-bottom:14px;display:none}
+.quiz-result.show{display:block}
+.quiz-result.correct{border-color:#5fd38a}
+.quiz-result.wrong{border-color:#ff7a6e}
+.quiz-result h3{font-family:'Shippori Mincho',serif;font-size:clamp(15px,2.8vmin,20px);margin-bottom:8px}
+.quiz-result p{font-size:clamp(12px,2vmin,14px);line-height:1.55;color:var(--text);opacity:.92}
+.quiz-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#quiz-next{display:none}
+#quiz-next.show{display:inline-block}
+
+/* ---- 점수표 화면 ---- */
+#score-screen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 30%,#16302a,#070f0c);padding:14px;align-items:center;overflow-y:auto}
+#score-screen.active{display:flex}
+.score-h{font-family:'Shippori Mincho','Noto Serif KR',serif;color:var(--gold-soft);
+  font-size:clamp(22px,4.4vmin,30px);letter-spacing:.08em;margin-bottom:14px}
+.score-modes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.score-mode-btn{font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;
+  font-size:clamp(11px,2vmin,14px);padding:7px 14px;border-radius:8px;border:1px solid rgba(205,163,73,.4);
+  background:rgba(8,18,15,.5);color:var(--gold-soft);cursor:pointer;transition:all .15s}
+.score-mode-btn:hover{background:rgba(205,163,73,.18)}
+.score-mode-btn.active{background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:#1a120a;border-color:var(--gold);font-weight:900}
+.score-table-wrap{width:100%;max-width:720px;overflow-x:auto;margin-bottom:10px}
+#score-table{border-collapse:collapse;width:100%;font-size:clamp(10px,1.9vmin,13px);
+  background:rgba(8,18,15,.5);border:1px solid rgba(205,163,73,.3);border-radius:8px;overflow:hidden}
+#score-table th,#score-table td{padding:clamp(5px,1vmin,9px) clamp(4px,.9vmin,8px);
+  text-align:center;border:1px solid rgba(255,255,255,.08);white-space:nowrap}
+#score-table th{background:rgba(0,0,0,.35);color:var(--gold-soft);font-weight:700;letter-spacing:.04em}
+#score-table td.row-label{background:rgba(0,0,0,.22);color:var(--gold-soft);font-weight:700}
+#score-table td{color:var(--text);font-family:'Shippori Mincho',serif;font-weight:600}
+#score-table td.mangan{color:#ffc066;font-weight:700}
+#score-table td.haneman{color:#ffa055;font-weight:700}
+#score-table td.baiman{color:#ff8866;font-weight:700}
+#score-table td.sanbaiman{color:#ff6e55;font-weight:700}
+#score-table td.yakuman{color:#ff5e4e;font-weight:900}
+.score-note{font-size:clamp(11px,1.9vmin,13px);color:var(--gold-soft);margin-bottom:10px;opacity:.9}
+
+/* 부수 계산법 박스 */
+.fu-calc{width:100%;max-width:620px;margin:6px 0 14px;padding:14px 16px;
+  background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.3);border-radius:10px}
+.fu-h{font-family:'Shippori Mincho','Noto Serif KR',serif;color:var(--gold-soft);
+  font-size:clamp(15px,2.8vmin,19px);margin:0 0 6px;letter-spacing:.04em}
+.fu-intro{font-size:clamp(11px,1.9vmin,13px);color:var(--dim);margin-bottom:10px;line-height:1.5}
+.fu-section{margin:10px 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.fu-section:first-of-type{border-top:none;padding-top:0}
+.fu-section h4{font-family:'Zen Kaku Gothic New',sans-serif;color:var(--gold-soft);
+  font-size:clamp(12px,2vmin,14px);margin:0 0 6px;font-weight:700}
+.fu-table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.9vmin,13px);color:var(--text)}
+.fu-table td{padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.fu-table td small{color:var(--dim);font-size:.9em}
+.fu-table .fu-val{text-align:right;color:var(--gold-soft);font-weight:700;font-family:'Shippori Mincho',serif;white-space:nowrap}
+.fu-table.fu-grid{background:rgba(0,0,0,.18);border-radius:6px;overflow:hidden}
+.fu-table.fu-grid th{background:rgba(0,0,0,.32);color:var(--gold-soft);font-weight:700;
+  padding:6px 4px;font-size:.95em;border-bottom:1px solid rgba(255,255,255,.08)}
+.fu-table.fu-grid td{text-align:center;color:var(--text);font-family:'Shippori Mincho',serif;font-weight:600}
+.fu-table.fu-grid td.rl{text-align:left;color:var(--gold-soft);font-weight:700;background:rgba(0,0,0,.12)}
+.fu-note{font-size:clamp(10px,1.7vmin,12px);color:var(--dim);margin:6px 0 0;line-height:1.6}
+.fu-note b{color:var(--gold-soft)}
+.fu-final{margin:14px 0 0;padding:10px 12px;background:rgba(205,163,73,.1);
+  border-left:3px solid var(--gold-soft);border-radius:4px;font-size:clamp(11px,1.9vmin,13px);
+  color:var(--text);line-height:1.55}
+.fu-final b{color:var(--gold-soft)}
+.fu-example{margin-top:12px;padding:10px 12px;background:rgba(0,0,0,.22);border-radius:6px;
+  font-size:clamp(10px,1.8vmin,12px);color:var(--text);line-height:1.6;opacity:.9}
+.fu-example b{color:var(--gold-soft)}
+.fu-example .ex-calc{display:block;margin-top:6px;padding:8px 10px;background:rgba(0,0,0,.25);
+  border-radius:4px;font-family:'Shippori Mincho',serif;font-size:.96em;line-height:1.7}
+
+/* ---- 역 표 화면 ---- */
+#yaku-screen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 30%,#16302a,#070f0c);padding:14px;align-items:center;overflow-y:auto}
+#yaku-screen.active{display:flex}
+#rules-screen{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;
+  background:radial-gradient(120% 90% at 50% 30%,#16302a,#070f0c);padding:14px;align-items:center;overflow-y:auto}
+#rules-screen.active{display:flex}
+#rules-list{width:100%;max-width:640px}
+.rule-row{margin-bottom:10px;background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.22);
+  border-radius:10px;padding:12px 14px}
+.rule-row.standard{border-color:rgba(122,219,157,.32)}
+.rule-row.display-only{border-color:rgba(205,163,73,.18);opacity:.92}
+.rule-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rule-name{font-weight:700;color:var(--text);font-size:clamp(13px,2.3vmin,16px);letter-spacing:.02em}
+.rule-name .applied{color:#7adb9d;font-size:.78em;margin-left:5px;font-weight:600}
+.rule-name .display{color:var(--gold-soft);font-size:.78em;margin-left:5px;font-weight:600}
+.rule-sub{color:var(--gold-soft);font-size:clamp(10px,1.7vmin,12px);margin-top:2px;letter-spacing:.03em}
+.rule-toggle{position:relative;display:inline-block;width:40px;height:22px;cursor:pointer;flex-shrink:0;margin-top:2px}
+.rule-toggle input{opacity:0;width:0;height:0}
+.rule-slider{position:absolute;inset:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);
+  border-radius:22px;transition:.2s}
+.rule-slider::before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;
+  background:#aaa;border-radius:50%;transition:.2s}
+.rule-toggle input:checked+.rule-slider{background:var(--gold-soft);border-color:var(--gold)}
+.rule-toggle input:checked+.rule-slider::before{transform:translateX(18px);background:#1a120a}
+.rule-desc{margin-top:8px;color:var(--dim);font-size:clamp(10px,1.8vmin,12px);line-height:1.55;
+  padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+.rule-desc b{color:var(--gold-soft);font-weight:700}
+.rule-note{margin-top:5px;font-size:clamp(9px,1.6vmin,11px);color:#ffaa66;letter-spacing:.02em}
+.rule-status{margin-top:5px;font-size:clamp(9px,1.6vmin,11px);color:var(--dim);font-style:italic}
+.rule-status .on{color:#7adb9d;font-weight:700;font-style:normal}
+.rule-status .off{color:#ff8866;font-weight:700;font-style:normal}
+
+/* ---- 룰북 기본 룰 영역 ---- */
+.rb-section-title{width:100%;max-width:640px;font-family:'Shippori Mincho','Noto Serif KR',serif;
+  color:var(--gold-soft);font-size:clamp(15px,2.8vmin,19px);margin:14px 0 8px;
+  letter-spacing:.04em;font-weight:700;padding-bottom:5px;
+  border-bottom:1px solid rgba(205,163,73,.22)}
+.rb-variant-intro{width:100%;max-width:640px;font-size:clamp(10px,1.7vmin,12px);color:var(--dim);
+  margin-bottom:10px;line-height:1.55}
+#rulebook-basic{width:100%;max-width:640px;margin-bottom:8px}
+.rb-body{padding:4px 14px 12px;border-top:1px solid rgba(205,163,73,.15)}
+.rb-section{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.04)}
+.rb-section:first-child{margin-top:6px;padding-top:0;border-top:none}
+.rb-heading{color:var(--gold-soft);font-weight:700;font-size:clamp(12px,2.1vmin,14px);
+  margin-bottom:4px;letter-spacing:.02em}
+.rb-text{color:var(--dim);font-size:clamp(11px,1.9vmin,13px);line-height:1.6;padding-left:2px}
+.rb-text b{color:var(--gold-soft);font-weight:700}
+.rb-section .gl-tiles{margin-top:7px;--tile-w:clamp(18px,3.3vmin,24px)}
+.yaku-h-main{font-family:'Shippori Mincho','Noto Serif KR',serif;color:var(--gold-soft);
+  font-size:clamp(22px,4.4vmin,30px);letter-spacing:.08em;margin-bottom:6px}
+.yaku-intro{font-size:clamp(11px,1.9vmin,13px);color:var(--text);margin-bottom:14px;text-align:center;line-height:1.6;max-width:560px}
+.yaku-intro small{color:var(--dim)}
+#yaku-content{width:100%;max-width:680px}
+.yaku-group{margin-bottom:18px;background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.25);
+  border-radius:10px;padding:12px 14px}
+.yaku-group.local{border-color:rgba(205,163,73,.5);background:rgba(28,40,32,.6)}
+.yg-h{font-family:'Shippori Mincho','Noto Serif KR',serif;font-size:clamp(15px,2.8vmin,19px);
+  margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid rgba(205,163,73,.2);font-weight:700;letter-spacing:.04em}
+.yg-h.one{color:#7adb9d}
+.yg-h.two{color:#66c4e0}
+.yg-h.three{color:#ffc066}
+.yg-h.six{color:#ff8866}
+.yg-h.yakuman{color:#ff5e4e;font-weight:900}
+.yg-h.local{color:var(--gold-soft)}
+.local-intro{font-size:clamp(10px,1.7vmin,12px);color:var(--dim);margin:-4px 0 10px;line-height:1.55}
+.yg-subh{color:var(--dim);margin:14px 0 6px;font-size:.9em;font-weight:600;padding-top:8px;border-top:1px dashed rgba(255,255,255,.1)}
+.yaku-row{display:flex;flex-direction:column;gap:6px;padding:10px 4px;
+  border-bottom:1px solid rgba(255,255,255,.05);font-size:clamp(11px,1.9vmin,13px)}
+.yaku-row:last-child{border-bottom:none}
+.yk-head{display:flex;align-items:center;gap:10px}
+.yk-name{font-weight:700;color:var(--text);flex:1}
+.yk-han{color:var(--gold-soft);font-weight:700;font-family:'Shippori Mincho',serif;white-space:nowrap}
+.yk-cond{color:var(--dim);line-height:1.55;padding-left:2px}
+.yk-example{display:flex;gap:1px;flex-wrap:wrap;padding:4px 0 2px;--tile-w:clamp(18px,3.2vmin,22px)}
+/* Toggle switch */
+.yk-toggle{position:relative;display:inline-block;width:36px;height:20px;cursor:pointer;flex-shrink:0}
+.yk-toggle input{opacity:0;width:0;height:0}
+.yk-slider{position:absolute;inset:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);
+  border-radius:20px;transition:.2s}
+.yk-slider::before{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;
+  background:#aaa;border-radius:50%;transition:.2s}
+.yk-toggle input:checked+.yk-slider{background:var(--gold-soft);border-color:var(--gold)}
+.yk-toggle input:checked+.yk-slider::before{transform:translateX(16px);background:#1a120a}
+/* 커스텀 역 + 폼 */
+.custom-tag{background:rgba(205,163,73,.22);color:var(--gold-soft);padding:1px 6px;border-radius:8px;
+  font-size:.68em;margin-left:4px;font-weight:600;letter-spacing:.04em}
+.yk-delete{background:rgba(255,80,80,.18);color:#ff9090;border:1px solid rgba(255,80,80,.35);
+  border-radius:50%;width:24px;height:24px;padding:0;cursor:pointer;font-size:16px;line-height:1;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.yk-delete:hover{background:rgba(255,80,80,.32)}
+.custom-yaku-form{margin-top:16px;padding:14px;background:rgba(0,0,0,.32);
+  border:1px dashed rgba(205,163,73,.42);border-radius:8px}
+.custom-yaku-form h4{color:var(--gold-soft);margin:0 0 12px;font-size:.95em;font-weight:700}
+.cyf-row{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.cyf-row label{min-width:48px;color:var(--dim);padding-top:6px;font-size:.88em;flex-shrink:0}
+.cyf-row input,.cyf-row select,.cyf-row textarea{flex:1;padding:7px 9px;background:rgba(0,0,0,.4);
+  color:var(--text);border:1px solid rgba(255,255,255,.16);border-radius:4px;font-size:.92em;
+  font-family:inherit;outline:none}
+.cyf-row input:focus,.cyf-row textarea:focus,.cyf-row select:focus{border-color:var(--gold-soft)}
+.cyf-row textarea{resize:vertical;min-height:54px;line-height:1.5}
+.cyf-row.tiles-row{flex-direction:column;align-items:stretch;gap:6px}
+.cyf-row.tiles-row label{padding-top:0;min-width:0}
+.cy-header{display:flex;justify-content:space-between;align-items:center;font-size:.82em;color:var(--dim)}
+.cy-counter{font-family:'Shippori Mincho',serif}
+.cy-counter b{color:var(--gold-soft);font-weight:700}
+.cy-clear-btn{background:rgba(255,255,255,.06);color:var(--dim);border:1px solid rgba(255,255,255,.15);
+  border-radius:4px;padding:3px 10px;font-size:.82em;cursor:pointer;font-family:inherit}
+.cy-clear-btn:hover{background:rgba(255,80,80,.15);color:#ff9090;border-color:rgba(255,80,80,.3)}
+.cy-selected{min-height:34px;padding:5px 6px;background:rgba(0,0,0,.32);
+  border:1px dashed rgba(255,255,255,.16);border-radius:4px;display:flex;flex-wrap:wrap;gap:1px;
+  align-items:center;--tile-w:clamp(20px,3.6vmin,26px)}
+.cy-empty{color:var(--dim);font-size:.82em;font-style:italic;opacity:.65;padding:6px 4px}
+.cy-sel-tile{cursor:pointer;transition:transform .12s,opacity .12s}
+.cy-sel-tile:hover{transform:translateY(2px);opacity:.55}
+.cy-palette{display:flex;flex-wrap:wrap;gap:2px;padding:6px;background:rgba(0,0,0,.22);
+  border-radius:4px;--tile-w:clamp(20px,3.6vmin,26px)}
+.cy-pal-group{display:flex;gap:1px;padding-right:6px;border-right:1px solid rgba(255,255,255,.06)}
+.cy-pal-group:last-child{border-right:none;padding-right:0}
+.cy-pal-tile{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.cy-pal-tile:hover{transform:translateY(-2px);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+#cy-add{width:100%;margin-top:4px}
+.score-explain{width:100%;max-width:560px;padding:10px 14px;margin-bottom:14px;
+  background:rgba(8,18,15,.5);border:1px solid rgba(205,163,73,.25);border-radius:10px;
+  font-size:clamp(11px,1.9vmin,13px);color:var(--text);line-height:1.65;opacity:.9}
+.score-explain p{margin:3px 0}
+.score-explain b{color:var(--gold-soft)}
+
+/* ---- 마작 용어 사전 ---- */
+.glossary{width:100%;max-width:560px;margin-top:18px;margin-bottom:14px}
+.glossary-h{font-family:'Shippori Mincho','Noto Serif KR',serif;color:var(--gold-soft);
+  font-size:clamp(15px,2.8vmin,19px);margin:0 0 6px;letter-spacing:.04em;font-weight:700}
+.glossary-intro{font-size:clamp(10px,1.7vmin,12px);color:var(--dim);margin-bottom:10px;line-height:1.55}
+.gl-section{margin-bottom:6px;background:rgba(8,18,15,.55);border:1px solid rgba(205,163,73,.22);
+  border-radius:8px;overflow:hidden;transition:border-color .15s}
+.gl-section[open]{border-color:rgba(205,163,73,.4)}
+.gl-section summary{cursor:pointer;list-style:none;padding:10px 14px;color:var(--gold-soft);
+  font-weight:700;font-size:clamp(12px,2.1vmin,14px);letter-spacing:.03em;
+  display:flex;align-items:center;justify-content:space-between;user-select:none}
+.gl-section summary::-webkit-details-marker{display:none}
+.gl-section summary::after{content:"+";color:var(--dim);font-size:1.2em;font-weight:400;
+  transition:transform .2s}
+.gl-section[open] summary::after{content:"−"}
+.gl-section summary:hover{background:rgba(255,255,255,.04)}
+.gl-list{margin:0;padding:4px 14px 12px;border-top:1px solid rgba(205,163,73,.15)}
+.gl-list dt{color:var(--text);font-weight:700;margin-top:9px;font-size:clamp(11px,2vmin,13px);
+  letter-spacing:.02em}
+.gl-list dt:first-child{margin-top:6px}
+.gl-list dd{color:var(--dim);font-size:clamp(10px,1.8vmin,12px);line-height:1.6;
+  margin:3px 0 0 0;padding-left:4px}
+.gl-list dd b{color:var(--gold-soft);font-weight:700}
+.gl-tiles{display:flex;gap:2px;flex-wrap:wrap;align-items:center;margin-top:6px;
+  padding:6px 6px;background:rgba(0,0,0,.22);border-radius:5px;
+  --tile-w:clamp(16px,3vmin,22px)}
+.gl-gap{display:inline-block;width:9px;height:1px}
+.gl-arrow{display:inline-block;color:var(--gold-soft);font-weight:700;font-size:.9em;padding:0 4px}
+.gl-or{display:inline-block;color:var(--dim);font-size:.78em;padding:0 3px;font-style:italic}
+.gl-tiles .tile.dimmed{opacity:.45;filter:saturate(.7)}
+</style>
+</head>
+<body>
+<div id="app">
+  <button id="home-btn" class="home-btn" title="메인 메뉴">≡ 메뉴</button>
+  <div class="table" id="table">
+    <div class="felt-grain"></div>
+    <div class="river-area bottom" id="river-0"></div>
+    <div class="river-area right" id="river-1"></div>
+    <div class="river-area top" id="river-2"></div>
+    <div class="river-area left" id="river-3"></div>
+    <div class="seat top" id="seat-2"></div>
+    <div class="seat left" id="seat-3"></div>
+    <div class="center"><div class="center-box" id="center"></div></div>
+    <div class="seat right" id="seat-1"></div>
+    <div class="seat bottom" id="seat-0"></div>
+    <div class="plate-area" id="plate-area"></div>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div id="actionbar"></div>
+
+  <div id="title" class="theme-plum">
+    <div class="theme-picker">
+      <button class="theme-pick" data-theme="plum"    title="매화">매화</button>
+      <button class="theme-pick" data-theme="moon"    title="달밤">달밤</button>
+      <button class="theme-pick" data-theme="garden"  title="정원">정원</button>
+      <button class="theme-pick" data-theme="pearl"   title="진주">진주</button>
+    </div>
+    <div class="title-deco-top"></div>
+    <div class="big-char">平和</div>
+    <div class="sub">평화 리치마작</div>
+    <div class="tag">동풍전 · vs AI 3인</div>
+    <div class="title-deco-bottom"></div>
+    <div class="title-buttons">
+      <button class="btn" id="startBtn">대국 시작</button>
+      <button class="btn" id="nanikiruBtn">나니키루 문제</button>
+      <button class="btn" id="quizBtn">초보자 퀴즈</button>
+      <button class="btn" id="scoreBtn">점수표</button>
+      <button class="btn" id="yakuBtn">역 표</button>
+      <button class="btn" id="rulesBtn">룰북</button>
+    </div>
+    <div class="rules">손패를 탭해 버리고, 役(야쿠)을 만들어 화료하세요.<br>리치·쯔모·론·펑·치·깡 지원 · 부/판 자동 계산</div>
+  </div>
+
+  <div id="nanikiru-screen">
+    <div class="naniki-top">
+      <div class="naniki-info">
+        <span class="naniki-round" id="naniki-round">나니키루</span>
+        <span>도라 <span id="naniki-dora"></span></span>
+      </div>
+      <div class="naniki-score">정답률 <b id="naniki-correct">0</b> / <b id="naniki-total">0</b></div>
+    </div>
+    <div class="naniki-prompt" id="naniki-prompt">버릴 패를 탭하세요</div>
+    <div class="naniki-hand" id="naniki-hand"></div>
+    <div class="naniki-result" id="naniki-result"></div>
+    <div class="naniki-actions">
+      <button class="btn" id="naniki-next">다음 문제</button>
+      <button class="btn skip small" id="naniki-back">메뉴로</button>
+    </div>
+  </div>
+
+  <div id="quiz-screen">
+    <div id="quiz-menu">
+      <h2 class="quiz-h">초보자 퀴즈</h2>
+      <p class="quiz-intro">기초 마작 개념을 5문제씩 짧게 배워 봐요</p>
+      <button class="btn quiz-cat" data-cat="shapes">
+        <span class="quiz-cat-title">두 장의 모양</span>
+        <span class="quiz-cat-desc">짝 · 양면 · 캄찬 · 펜찬 구별</span>
+      </button>
+      <button class="btn quiz-cat" data-cat="melds">
+        <span class="quiz-cat-title">세 장의 모양</span>
+        <span class="quiz-cat-desc">연속 셋 · 같은 셋 구별</span>
+      </button>
+      <button class="btn quiz-cat" data-cat="wins">
+        <span class="quiz-cat-title">화료 형태</span>
+        <span class="quiz-cat-desc">14장이 완성된 형태인가?</span>
+      </button>
+      <button class="btn quiz-cat" data-cat="han">
+        <span class="quiz-cat-title">판수 계산</span>
+        <span class="quiz-cat-desc">이 화료는 몇 판짜리? · 마작에서 가장 어려운 부분</span>
+      </button>
+      <button class="btn quiz-cat" data-cat="score">
+        <span class="quiz-cat-title">점수 계산</span>
+        <span class="quiz-cat-desc">이 화료의 점수는? · 판수+부수+친/자/론/쯔모</span>
+      </button>
+      <button class="btn skip small" id="quiz-menu-back">← 메인 메뉴</button>
+    </div>
+    <div id="quiz-play">
+      <div class="quiz-top">
+        <span id="quiz-progress">문제 1 / 5</span>
+        <span id="quiz-score">정답 0</span>
+      </div>
+      <div class="quiz-prompt" id="quiz-prompt"></div>
+      <div class="quiz-context" id="quiz-context"></div>
+      <div class="quiz-tiles" id="quiz-tiles"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-result" id="quiz-result"></div>
+      <div class="quiz-actions">
+        <button class="btn" id="quiz-next">다음 문제</button>
+        <button class="btn skip small" id="quiz-back">← 카테고리</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="score-screen">
+    <h2 class="score-h">점수표</h2>
+    <div class="score-modes">
+      <button class="score-mode-btn active" data-role="dealer" data-win="ron">친 · 론</button>
+      <button class="score-mode-btn" data-role="dealer" data-win="tsumo">친 · 쯔모</button>
+      <button class="score-mode-btn" data-role="nondealer" data-win="ron">자 · 론</button>
+      <button class="score-mode-btn" data-role="nondealer" data-win="tsumo">자 · 쯔모</button>
+    </div>
+    <div class="score-table-wrap">
+      <table id="score-table"></table>
+    </div>
+    <div class="score-note" id="score-note"></div>
+
+    <div class="fu-calc">
+      <h3 class="fu-h">부수 계산법</h3>
+      <p class="fu-intro">점수표 행(부수)이 어떻게 정해지는지 — 화료 모양의 각 요소가 부수를 더해 합산.</p>
+
+      <div class="fu-section">
+        <h4>1. 기본 부수</h4>
+        <table class="fu-table">
+          <tr><td>기본부 (모든 화료에 공통)</td><td class="fu-val">20부</td></tr>
+        </table>
+      </div>
+
+      <div class="fu-section">
+        <h4>2. 화료 방식</h4>
+        <table class="fu-table">
+          <tr><td>멘젠(콜 없음) + 론</td><td class="fu-val">+10부</td></tr>
+          <tr><td>쯔모 <small>(핀후 쯔모 제외)</small></td><td class="fu-val">+2부</td></tr>
+        </table>
+      </div>
+
+      <div class="fu-section">
+        <h4>3. 머리(짝)</h4>
+        <table class="fu-table">
+          <tr><td>삼원패(白·發·中) / 장풍 / 자풍</td><td class="fu-val">+2부</td></tr>
+          <tr><td>장풍 = 자풍 (이중 자풍)</td><td class="fu-val">+4부</td></tr>
+          <tr><td>그 외 모든 머리</td><td class="fu-val">+0부</td></tr>
+        </table>
+      </div>
+
+      <div class="fu-section">
+        <h4>4. 대기 모양</h4>
+        <table class="fu-table">
+          <tr><td>양쪽 대기 · 쌍펑</td><td class="fu-val">+0부</td></tr>
+          <tr><td>사이 대기 · 끝 대기 · 단기(머리 대기)</td><td class="fu-val">+2부</td></tr>
+        </table>
+      </div>
+
+      <div class="fu-section">
+        <h4>5. 같은 셋 · 깡</h4>
+        <table class="fu-table fu-grid">
+          <thead>
+            <tr><th></th><th>안 (안코)</th><th>명 (펑)</th><th>안깡</th><th>명깡</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="rl">2 ~ 8 (中張패)</td><td>2부</td><td>1부</td><td>16부</td><td>8부</td></tr>
+            <tr><td class="rl">1·9·자패</td><td>4부</td><td>2부</td><td>32부</td><td>16부</td></tr>
+          </tbody>
+        </table>
+        <p class="fu-note">· 연속 셋(슌즈)은 <b>항상 0부</b>.<br>· 깡(4장 셋)은 일반 셋보다 부수가 매우 큼 → 점수 폭증.</p>
+      </div>
+
+      <div class="fu-section">
+        <h4>6. 특수 고정 부수</h4>
+        <table class="fu-table">
+          <tr><td>핀후 쯔모</td><td class="fu-val">20부 고정</td></tr>
+          <tr><td>핀후 론 (멘젠 한정)</td><td class="fu-val">30부 고정</td></tr>
+          <tr><td>치또이쯔</td><td class="fu-val">25부 고정</td></tr>
+        </table>
+      </div>
+
+      <p class="fu-final">⓻ 위 항목 합계를 <b>10부 단위로 올림</b>해서 최종 부수가 결정 — 그 값을 점수표 행에서 찾으면 됩니다.</p>
+
+      <div class="fu-example">
+        <b>예시:</b> 멘젠 + 론 화료, 머리는 5삭(점수 안 됨), 같은 셋 中 안코 1개, 나머지는 슌즈, 양쪽 대기로 화료<br>
+        <span class="ex-calc">
+          기본 20부 + 멘젠론 +10부 + 머리(5삭) +0부 + 中 안코(단외) +4부 + 양쪽 대기 +0부<br>
+          = <b>34부 → 올림하여 40부</b>
+        </span>
+      </div>
+    </div>
+    <div class="score-explain">
+      <p><b>점수 계산 공식</b> · 기본점수 = 부수 × 2^(판수+2)</p>
+      <p>친 = 자 점수의 1.5배 · 쯔모는 모두에게서 받음 · 5판 이상은 만관(상한) 적용</p>
+    </div>
+
+    <div class="glossary">
+      <h3 class="glossary-h">📖 마작 용어 사전</h3>
+      <p class="glossary-intro">처음 보는 단어는 여기서 찾아보세요. 카테고리 제목을 누르면 펼쳐지고 패 그림 예시가 보입니다.</p>
+      <div id="glossary-sections"></div>
+    </div>
+
+    <button class="btn skip small" id="score-back">← 메인 메뉴</button>
+  </div>
+
+  <div id="yaku-screen">
+    <h2 class="yaku-h-main">역(役) 표</h2>
+    <p class="yaku-intro">화료의 점수 조건이 되는 역들 정리.<br>
+      <small>역은 화료 형태와 상황(쯔모/론/리치 등)에 따라 자동 결정됩니다. 핀후·탕야오·이페이코 같은 모양 야쿠는 손패 모양만 보면 됨.</small></p>
+    <div id="yaku-content"></div>
+    <button class="btn skip small" id="yaku-back">← 메인 메뉴</button>
+  </div>
+
+  <div id="rules-screen">
+    <h2 class="yaku-h-main">📖 룰북</h2>
+    <p class="yaku-intro">마작의 기본 룰 + 그룹마다 다른 옵션 룰까지 모두 정리.<br>
+      <small>각 카테고리를 누르면 펼쳐지고 그림패 예시가 표시됩니다.</small></p>
+
+    <h3 class="rb-section-title">📚 기본 룰</h3>
+    <div id="rulebook-basic"></div>
+
+    <h3 class="rb-section-title">⚙ 옵션 룰 (그룹마다 다른 변종)</h3>
+    <p class="rb-variant-intro">표준 외에 그룹·가게마다 다르게 정하는 옵션들. 토글 상태는 저장되고, ✅ 적용 표시는 실제 게임 점수에 반영됨.</p>
+    <div id="rules-list"></div>
+
+    <button class="btn skip small" id="rules-back">← 메인 메뉴</button>
+  </div>
+  </div>
+</div>
+<script>

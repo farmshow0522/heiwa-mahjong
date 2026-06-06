@@ -1,0 +1,18 @@
+# 임시 빌드/테스트 파일
+_*.js
+_*.html
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 에디터
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (혹시)
+node_modules/
+npm-debug.log
